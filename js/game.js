@@ -14,9 +14,16 @@ R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
 const S = new T.Scene(), cam = new T.PerspectiveCamera(36, 1, .5, 160); S.background = new T.Color(0xf4f7ee); S.fog = new T.Fog(0xf4f7ee, 46, 95);
 const sun = new T.DirectionalLight(0xffffff, 2); sun.castShadow = true; sun.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 24, bottom: -14, near: 1, far: 70 }); sun.shadow.bias = -.0015; S.add(sun, sun.target);
 let back = 19, portrait = false;
-// 手機直拿時整個畫面轉 90 度，一律橫著玩（鎖了螢幕旋轉也行）。SC：遊戲自己的寬高和座標
-const SC = { w: innerWidth, h: innerHeight, rot: false, x: e => SC.rot ? e.clientY : e.clientX, y: e => SC.rot ? innerWidth - e.clientX : e.clientY };
-function screenFit() { const r = document.documentElement, b = document.body; SC.rot = matchMedia('(pointer:coarse)').matches && innerHeight > innerWidth; [SC.w, SC.h] = SC.rot ? [innerHeight, innerWidth] : [innerWidth, innerHeight]; r.style.setProperty('--vw', SC.w / 100 + 'px'); r.style.setProperty('--vh', SC.h / 100 + 'px'); r.classList.toggle('rot', SC.rot); r.classList.toggle('narrow', SC.w <= 640); r.classList.toggle('short', SC.h <= 460); Object.assign(b.style, SC.rot ? { width: SC.w + 'px', height: SC.h + 'px', left: innerWidth + 'px' } : { width: '', height: '', left: '' }); }
+// 一律橫著玩。手機直拿：整個畫面轉 90 度（鎖了螢幕旋轉也行）；電腦視窗太窄：不轉，縮小置中。SC：遊戲自己的寬高和座標
+// 只看 UA 不看有沒有觸控：觸控筆電也會回報 pointer:coarse
+const HAND = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const SC = { w: innerWidth, h: innerHeight, rot: false, k: 1, top: 0, x: e => SC.rot ? e.clientY : e.clientX / SC.k, y: e => SC.rot ? innerWidth - e.clientX : (e.clientY - SC.top) / SC.k };
+function screenFit() {
+  const r = document.documentElement, b = document.body, W = innerWidth, H = innerHeight, tall = H > W; SC.rot = HAND && tall; const box = !HAND && H > W * .8; SC.k = 1; SC.top = 0;
+  if (box) { SC.w = Math.max(560, W); SC.h = Math.round(SC.w * .643); SC.k = W / SC.w; SC.top = Math.max(0, (H - SC.h * SC.k) / 2); } else [SC.w, SC.h] = SC.rot ? [H, W] : [W, H];
+  r.style.setProperty('--vw', SC.w / 100 + 'px'); r.style.setProperty('--vh', SC.h / 100 + 'px'); r.classList.toggle('rot', SC.rot); r.classList.toggle('box', box); r.classList.toggle('narrow', SC.w <= 640); r.classList.toggle('short', SC.h <= 460);
+  Object.assign(b.style, SC.rot || box ? { width: SC.w + 'px', height: SC.h + 'px', left: SC.rot ? W + 'px' : 0, top: SC.top + 'px', transform: SC.rot ? '' : `scale(${SC.k})` } : { width: '', height: '', left: '', top: '', transform: '' });
+}
 function size() { screenFit(); const w = SC.w, h = SC.h; R.setSize(w, h, false); cam.aspect = w / h; portrait = w < h; cam.fov = portrait ? 50 : 36; back = portrait ? 25 : clamp(19 * 1.6 / cam.aspect, 18.6, 24); cam.updateProjectionMatrix(); }
 addEventListener('resize', size); size();
 // ───── 紙片 ─────

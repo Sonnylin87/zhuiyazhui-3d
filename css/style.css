@@ -2,6 +2,7 @@
 :root{--vw:1vw;--vh:1vh;--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--teal:#2b6b68;--mint:#a9d9d6;--red:#e2492f;--paper:#fffdf6;--ink:#3a2a24}
 html,body{height:100%;overflow:hidden;background:#f4f7ee;color:var(--ink);font:600 17px/1.55 "Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
 .rot{--st:env(safe-area-inset-right,0px);--sr:env(safe-area-inset-bottom,0px);--sb:env(safe-area-inset-left,0px);--sl:env(safe-area-inset-top,0px)}
+.box body{position:fixed;transform-origin:0 0;overflow:hidden}
 .rot body{position:fixed;top:0;transform-origin:0 0;transform:rotate(90deg)}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:var(--teal);background:var(--paper);border:2px solid var(--teal);border-radius:6px;padding:.5em 1.1em;min-height:44px;cursor:pointer;white-space:nowrap}
