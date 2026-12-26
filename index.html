@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>追呀追 立體書</title><link rel="icon" href="assets/tex/letter.webp"><link rel="stylesheet" href="css/style.css"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body><canvas id="c"></canvas>
+<div id="hud" hidden><div id="top"><div id="bar"><i id="fill"></i><img id="me" src="assets/tex/abao_face.webp" alt=""><img id="goal" src="assets/tex/letter.webp" alt="信"></div><div id="leaves"><img src="assets/tex/leaf1.webp" alt="葉子"><b id="ln">0</b></div><button id="bp" aria-label="暫停">❚❚</button></div></div>
+<div id="task" hidden></div><div id="ped" hidden><b id="pl">左</b><b id="pr">右</b></div><div id="tip" hidden></div><p id="sub" aria-live="polite"></p>
+<section id="title" class="scr"><img id="logo" src="assets/tex/title.webp" alt="追呀追　文、圖／哈啾"><div class="row"><button id="go" class="big">翻開繪本</button><button id="pick">選章節</button><button class="mute"></button></div><p id="keys">九頁，九種玩法。每一頁開始前會告訴你怎麼玩。</p></section>
+<section id="list" class="scr paper" hidden><h2>從哪一頁開始？</h2><div id="chs"></div><button id="back">回封面</button></section>
+<section id="intro" class="scr" hidden><div class="card"><small id="ip"></small><h2 id="in"></h2><p id="ig"></p><p id="ih"></p></div></section>
+<section id="pause" class="scr dim" hidden><div class="card"><h2>休息一下</h2><button id="res" class="big">繼續追</button><button id="re">重跑這一章</button><button id="home">回封面</button><button class="mute"></button></div></section>
+<section id="done" class="scr dim" hidden><div class="card"><small id="dp"></small><h2 id="dn"></h2><div id="stars"></div><p id="ds"></p><button id="next" class="big">翻下一頁</button><button id="again">再跑一次</button><button id="home2">回封面</button></div></section>
+<section id="letter" class="scr dim" hidden><img src="assets/tex/letterpage.webp" alt="阿寶寫給媽媽的信"></section>
+<div id="flip"></div><div id="load"><span>翻頁中</span></div>
+<script type="module" src="js/game.js?v=3"></script></body></html>
