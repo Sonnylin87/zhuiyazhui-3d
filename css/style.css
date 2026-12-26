@@ -33,3 +33,4 @@ button:hover{background:#e6f3f1}button:active{transform:translateY(1px)}button:f
 @media(prefers-reduced-motion:reduce){.card,#stars b,#letter img{animation:none!important}}
 
 .short #list{gap:8px}.short #list h2{font-size:1.15em;line-height:1.2}.short #chs{max-height:none;overflow:visible;gap:7px;padding:0;grid-template-columns:repeat(3,minmax(0,210px))}.short #chs button{padding:.25em .8em;font-size:15px;line-height:1.3;min-height:0;gap:0}.short #list>button{min-height:38px;padding:.2em 1.1em}
+#cinema{background:#1d2826;gap:10px;padding:max(8px,var(--st)) max(8px,var(--sr)) max(8px,var(--sb)) max(8px,var(--sl))}#vid{flex:0 1 auto;min-height:0;width:min(100%,calc((var(--vh)*100 - 76px)*16/9));aspect-ratio:16/9;background:#fffdf6}
