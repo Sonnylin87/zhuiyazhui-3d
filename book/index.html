@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b4b50">
+<title>追呀追｜有聲電子書</title>
+<style>
+:root{--teal:#1b4b50;--deep:#123539;--white:#fff;--soft:#c5dcdc;--letter:#ff6a3c;--yellow:#ffce6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--teal);color:var(--white);font:16px/1.5 "Microsoft JhengHei UI","Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;white-space:nowrap}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+[hidden]{display:none!important}
+#app{position:fixed;left:0;top:0;overflow:hidden;user-select:none;-webkit-user-select:none;transform-origin:0 0;background:radial-gradient(ellipse at 50% 42%,#2b6a6e,var(--teal) 62%,var(--deep))}
+#stage{position:absolute;left:0;top:0;touch-action:none;cursor:pointer}
+#book{position:absolute;transform-style:preserve-3d}
+.pg{position:absolute;top:0;width:50%;height:100%;background:#fff center/100% 100%}
+#L{left:0;border-radius:4px 0 0 4px}#R{left:50%;border-radius:0 4px 4px 0}
+.pg::after{content:"";position:absolute;inset:0;pointer-events:none}
+#L::after{background:linear-gradient(to left,rgba(20,40,45,.26),rgba(20,40,45,.07) 4%,transparent 11%)}
+#R::after{background:linear-gradient(to right,rgba(20,40,45,.26),rgba(20,40,45,.07) 4%,transparent 11%)}
+.pg i{position:absolute;inset:0;opacity:0;background:#0b2024}
+#under{position:absolute;top:1.2%;height:100%;border-radius:6px;background:rgba(4,20,23,.42);filter:blur(16px)}
+#leaf{position:absolute;left:50%;top:0;height:100%;width:0;transform-style:preserve-3d;pointer-events:none}
+.st{position:absolute;top:0;height:100%;transform-style:preserve-3d;transform-origin:0 50%}
+.f{position:absolute;top:0;left:0;height:100%;width:calc(100% + .7px);backface-visibility:hidden;-webkit-backface-visibility:hidden;background-color:#fff}
+.f.b{transform:rotateY(180deg)}
+.f::after{content:"";position:absolute;inset:0;background:#0b2024;opacity:var(--s,0)}
+#hint{position:absolute;left:0;right:0;text-align:center;pointer-events:none;font-size:20px;font-weight:700}
+#sub{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 20px;text-align:center;font-size:clamp(17px,2.1vmax,28px);font-weight:700;line-height:1.3;pointer-events:none}
+#sub b{font-size:.62em;font-weight:700;color:var(--deep);background:var(--yellow);border-radius:4px;padding:.15em .6em;flex:none}
+#sub span{color:rgba(255,255,255,.4)}#sub em{font-style:normal;color:#fff}
+#bar{position:absolute;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 10px}
+#bar button{min-height:44px;padding:0 13px;border-radius:8px;color:var(--soft)}
+#bar button:hover{background:rgba(255,255,255,.1);color:#fff}
+#bar button:disabled{opacity:.35;cursor:default;background:none}
+#bar button[aria-pressed]::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;border:2px solid currentColor;margin-right:7px;vertical-align:1px}
+#bar button[aria-pressed=true]{color:#fff}
+#bar button[aria-pressed=true]::before{background:var(--letter);border-color:var(--letter)}
+#num{min-width:78px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+#toc{position:absolute;inset:0;background:var(--deep);overflow:auto;padding:16px 20px 28px;touch-action:pan-y}
+#toc header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+#toc h2{font-size:20px;margin:0}#toc header button{min-height:44px;padding:0 16px;border-radius:8px;background:rgba(255,255,255,.12)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+#grid button{padding:0;text-align:left;font-size:14px;color:var(--soft)}
+#grid img{display:block;width:100%;aspect-ratio:392/160;object-fit:contain;background:rgba(255,255,255,.06);border-radius:4px;margin-bottom:4px}
+#grid [aria-current=true]{color:#fff}#grid [aria-current=true] img{outline:3px solid var(--letter)}
+.small #bar button{padding:0 8px;font-size:14px}.small #bar{height:46px;gap:0}.small #num{min-width:58px;font-size:14px}
+.small .wide{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div id="book"><div id="under"></div><div class="pg" id="L"><i></i></div><div class="pg" id="R"><i></i></div></div>
+  </div>
+  <div id="hint">點一下封面，打開書和聲音</div>
+  <div id="sub" aria-live="off"></div>
+  <nav id="bar" aria-label="閱讀控制">
+    <button id="prev">上一頁</button><span id="num"></span><button id="next">下一頁</button>
+    <button id="play">暫停</button><button id="again">重聽</button>
+    <button id="auto" aria-pressed="false">自動翻頁</button>
+    <button id="music" aria-pressed="true">背景音</button>
+    <button id="subs" aria-pressed="true">字幕</button>
+    <button id="list">目錄</button><button id="full" class="wide">全螢幕</button>
+  </nav>
+  <div id="toc" hidden><header><h2>目錄</h2><button id="close">關閉</button></header><div id="grid"></div></div>
+</div>
+<script src="book.js"></script>
+<script>
+'use strict';
+const $=q=>document.querySelector(q), {LINES,AUDIO}=window.BOOK, IMG=window.IMG;
+// 每個畫面：p＝原稿編號、mus＝配樂、amb＝環境音 [風, 市場, 海, 鳥]、fx＝到頁音效
+const V=[
+ {p:'01',name:'封面',cover:1},
+ {p:'03',name:'書名頁',mus:'title',say:'01',amb:[.3,0,0,0]},
+ {p:'04',name:'信飛走了',mus:'title',amb:[1,0,0,.4]},
+ {p:'05',name:'復刻畫展',mus:'chase',amb:[.5,.8,0,0]},
+ {p:'06',name:'牛老闆',mus:'market',amb:[.5,1,0,0]},
+ {p:'07',name:'小鴨跑出來',mus:'chase',amb:[.5,1,0,0]},
+ {p:'08',name:'熊老闆',mus:'market',amb:[.8,.4,0,0]},
+ {p:'09',name:'進龍的嘴巴',mus:'dragon',amb:[.9,0,0,0]},
+ {p:'10',name:'一起跳繩',mus:'market',amb:[.4,.4,0,0]},
+ {p:'11',name:'溜滑梯',mus:'chase',amb:[.4,.4,0,0]},
+ {p:'12',name:'坐渡輪',mus:'sea',amb:[.8,0,1,0],fx:'horn'},
+ {p:'13',name:'騎車',mus:'chase',amb:[.7,.4,0,0],fx:'bike'},
+ {p:'14',name:'辦桌',mus:'market',amb:[.4,1,0,0]},
+ {p:'15',name:'上柴山',mus:'chase',amb:[.8,0,0,1]},
+ {p:'16',name:'撞成一團',mus:'slow',amb:[.7,0,0,.3],fx:'crash'},
+ {p:'17',name:'媽媽笑了',mus:'slow',amb:[.7,0,0,1]},
+ {p:'18',name:'給媽媽的信',mus:'slow',amb:[.15,0,0,.6]},
+ {p:'19',name:'我的考卷',mus:'title',amb:[.9,0,0,.5]},
+ {p:'01',name:'封底',cover:2,mus:'title',amb:[.3,0,0,.3]}];
+const LAST=V.length-1, LOOP={chase:16*240/138,market:16*240/138,dragon:8*240/138,sea:32,slow:8*240/76,title:20};
+const imgL=v=>v===0?null:V[v].p+'L.jpg', imgR=v=>v===LAST?null:V[v].p+'R.jpg';
+const src=n=>{ if(!IMG)return 'pages/'+n; if(!blob[n]){const b=atob(IMG[n]),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);blob[n]=URL.createObjectURL(new Blob([u],{type:'image/jpeg'}))} return blob[n]}, blob={};
+const bg=n=>n?`url("${src(n)}")`:'none';
+let v=0, W=0,H=0,P=0,PH=0,rot=false, flip=null, auto=false, musicOn=true, subsOn=true, paused=false, opened=false;
+
+/* ---------- 版面 ---------- */
+const book=$('#book'),EL=$('#L'),ER=$('#R'),under=$('#under');
+const phone=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+function layout(){
+  const w=innerWidth,h=innerHeight; rot=phone&&h>w; W=rot?h:w; H=rot?w:h;
+  const a=$('#app'); a.style.width=W+'px'; a.style.height=H+'px'; a.style.transform=rot?`translateX(${w}px) rotate(90deg)`:'none';
+  const small=W<900||H<480; a.classList.toggle('small',small);
+  const bar=small?46:56, sub=small?40:64, top=small?8:22, side=small?14:34, sh=H-bar;
+  PH=Math.min(sh-sub-top,(W-side*2)/2*1400/1720); P=Math.round(PH*1720/1400); PH=Math.round(PH);
+  const y=Math.round(top+(sh-sub-top-PH)/2);
+  $('#stage').style.cssText=`width:${W}px;height:${sh}px;perspective:${P*3.2}px;perspective-origin:50% 40%`;
+  Object.assign(book.style,{width:2*P+'px',height:PH+'px',left:(W/2-P)+'px',top:y+'px'});
+  const s=$('#sub').style; s.top=y+PH+4+'px'; s.height=sub-4+'px'; s.fontSize=small?'17px':''; Object.assign($('#hint').style,{top:y+PH+(small?6:18)+'px'});
+  if(flip){flip.build();flip.set(flip.p)} else shift(v===0?-1:v===LAST?1:0);
+}
+function shift(s){ book.style.transform=`translateX(${s*P/2}px)`; under.style.left=s<0?`${-s*50}%`:'0'; under.style.right=s>0?`${s*50}%`:'0' }
+const pt=e=>rot?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};
+function show(){
+  EL.style.backgroundImage=bg(imgL(v)); ER.style.backgroundImage=bg(imgR(v)); EL.style.visibility=v===0?'hidden':''; ER.style.visibility=v===LAST?'hidden':'';
+  shift(v===0?-1:v===LAST?1:0); $('#prev').disabled=v===0; $('#next').disabled=v===LAST;
+  $('#num').textContent=v===0?'封面':v===LAST?'封底':`${v} / ${LAST-1}`; $('#hint').hidden=opened;
+  $('#play').disabled=$('#again').disabled=!opened;
+  for(const k of [v-1,v+1,v+2]) if(V[k]) for(const n of [imgL(k),imgR(k)]) if(n&&!kept[n]){const i=kept[n]=new Image();i.src=src(n);i.decode&&i.decode().catch(()=>{})}
+}
+const kept={};
+
+/* ---------- 翻頁：一張紙切成直條，一條接一條轉，看起來是彎的 ---------- */
+class Flip{
+  constructor(k,p){ this.k=k; this.p=p; this.hard=k===0||k===LAST-1; this.build();
+    EL.style.backgroundImage=bg(imgL(k)); EL.style.visibility=k===0?'hidden':''; ER.style.backgroundImage=bg(imgR(k+1)); ER.style.visibility=k===LAST-1?'hidden':''; this.set(p) }
+  build(){ this.el&&this.el.remove(); const n=this.n=this.hard?1:14, w=P/n, leaf=this.el=document.createElement('div'); leaf.id='leaf'; this.s=[]; let par=leaf;
+    for(let j=0;j<n;j++){ const s=document.createElement('div'); s.className='st'; s.style.width=w+'px'; s.style.left=j?w+'px':'0';
+      const a=document.createElement('div'),b=document.createElement('div'); a.className='f'; b.className='f b';
+      a.style.backgroundImage=bg(imgR(this.k)); b.style.backgroundImage=bg(imgL(this.k+1)); a.style.backgroundSize=b.style.backgroundSize=`${P}px ${PH}px`;
+      a.style.backgroundPosition=`${-j*w}px 0`; b.style.backgroundPosition=`${-(P-(j+1)*w)}px 0`; s.append(a,b); par.append(s); par=s; this.s.push(s) }
+    book.append(leaf) }
+  set(p){ this.p=p; const t=-180*p, B=this.hard?0:62*Math.sin(Math.PI*p), n=this.n, d=n>1?-B/(n-1):0, k=Math.sin(Math.PI*p);
+    this.el.style.transform='translateZ(1px)'; let a=t+B/2;
+    this.s.forEach((s,j)=>{ s.style.transform=`rotateY(${j?d:a}deg)`; if(j)a+=d; s.style.setProperty('--s',(.30*Math.abs(Math.sin(a*Math.PI/180))*(.4+.6*k)).toFixed(3)) });
+    EL.firstChild.style.opacity=p>.5?.28*k:0; ER.firstChild.style.opacity=p<.5?.28*k:.1*k;
+    shift(this.k===0?-(1-p):this.k===LAST-1?p:0) }
+  end(){ cancelAnimationFrame(this.raf); this.el.remove(); EL.firstChild.style.opacity=ER.firstChild.style.opacity=0; flip=null }
+  run(to,done){ const a=this.p,t0=performance.now(),T=Math.max(220,(matchMedia('(prefers-reduced-motion:reduce)').matches?250:this.hard?1000:900)*Math.abs(to-a)); this.done=()=>{this.end();done()};
+    const f=t=>{ const u=Math.min(1,Math.max(0,(t-t0)/T)),e=u<.5?2*u*u:1-(2-2*u)**2/2; if(u>=1)return this.done(); this.set(a+(to-a)*e); this.raf=requestAnimationFrame(f) }; this.raf=requestAnimationFrame(f) }
+}
+function turn(d){ // d＝+1 下一頁、-1 上一頁
+  if(flip){ if(flip.done)flip.done(); else return }
+  if(v+d<0||v+d>LAST)return; begin(); const k=d>0?v:v-1; flip=new Flip(k,d>0?0:1); commit(d)
+}
+function commit(d){ Sound.leave(); Sound.swish(); const to=v+d; Sound.scene(to); flip.run(d>0?1:0,()=>{v=to;show();Sound.arrive(v)}) }
+function jump(to){ if(flip&&flip.done)flip.done(); if(to===v)return; begin(); Sound.leave(); Sound.swish(); v=to; show(); Sound.scene(v); Sound.arrive(v) }
+function begin(){ if(!opened){opened=true;Sound.start()} setPause(false) }
+
+/* 拖曳翻頁；點左右半邊也能翻 */
+let g=null; const st=$('#stage');
+st.addEventListener('pointerdown',e=>{ if(e.button)return; if(flip){if(flip.done)flip.done();else return} const q=pt(e); g={x:q.x,y:q.y,id:e.pointerId,t:e.timeStamp,lx:q.x,vx:0}; try{st.setPointerCapture(e.pointerId)}catch{} });
+st.addEventListener('pointermove',e=>{ if(!g||e.pointerId!==g.id)return; const q=pt(e),dx=q.x-g.x; g.vx=.6*g.vx+.4*(q.x-g.lx); g.lx=q.x;
+  if(!g.d&&Math.abs(dx)>8){ g.d=dx<0?1:-1; if(v+g.d<0||v+g.d>LAST){g.d=0;return} begin(); flip=new Flip(g.d>0?v:v-1,g.d>0?0:1); g.f=flip }
+  if(g.f&&flip===g.f){ const x=g.d>0?P+dx*1.35:-P+dx*1.35; flip.set(Math.acos(Math.max(-1,Math.min(1,x/P)))/Math.PI) } });
+function up(e){ if(!g||e.pointerId!==g.id)return; const o=g; g=null;
+  if(o.f&&flip===o.f){ const done=o.d>0?flip.p:1-flip.p, fast=o.vx*-o.d; if(e.type==='pointerup'&&(done>.33||fast>5)&&fast>-5)commit(o.d); else flip.run(o.d>0?0:1,show) }
+  else if(e.type==='pointerup'&&!o.d){ const mid=v===0?0:v===LAST?W:W/2; turn(pt(e).x>=mid?1:-1) } }
+st.addEventListener('pointerup',up); st.addEventListener('pointercancel',up);
+
+/* ---------- 聲音 ---------- */
+const Sound={
+  bufs:{}, token:0, live:[], line:null,
+  start(){ const C=this.C=new (window.AudioContext||window.webkitAudioContext)(); const G=(x,to)=>{const n=C.createGain();n.gain.value=x;n.connect(to);return n};
+    const lim=C.createDynamicsCompressor(); lim.threshold.value=-8; lim.ratio.value=8; this.an=C.createAnalyser(); lim.connect(this.an); this.an.connect(C.destination);
+    this.out=G(1,lim); this.voice=G(1,this.out); this.bgm=G(1,this.out); this.duck=G(1,this.bgm); this.amb=G(1,this.bgm); this.fx=G(1,this.out);
+    const N=C.sampleRate*4, nb=this.noise=C.createBuffer(2,N,C.sampleRate); for(let c=0;c<2;c++){const d=nb.getChannelData(c);for(let i=0;i<N;i++)d[i]=Math.random()*2-1}
+    const bed=(f,q,g,rate,depth)=>{ const s=C.createBufferSource(); s.buffer=nb; s.loop=true; const b=C.createBiquadFilter(); b.type='bandpass'; b.frequency.value=f; b.Q.value=q; const m=G(g,G(0,this.amb)), o=C.createOscillator(),og=C.createGain(); o.frequency.value=rate; og.gain.value=g*depth; o.connect(og).connect(m.gain); s.connect(b).connect(m); s.start(); o.start(); return m };
+    const level=m=>{const n=C.createGain();n.gain.value=0;m.disconnect();m.connect(n);n.connect(this.amb);return n};
+    this.wind=level(bed(420,.7,.055,.13,.6)); this.sea=level(bed(900,.4,.05,.19,.85)); this.mk=G(0,this.amb); this.bird=G(0,this.amb);
+    const bp=C.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=900; bp.Q.value=.5; bp.connect(this.mk); this.mkIn=bp;
+    this.crowd(); this.birds() },
+  async buf(id){ return this.bufs[id]||(this.bufs[id]=(async()=>{ const b=atob(AUDIO[id]),u=new Uint8Array(b.length); for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i); const a=await new Promise((y,n)=>this.C.decodeAudioData(u.buffer,y,n)); let s=0; const d=a.getChannelData(0); for(let i=0;i<d.length;i+=7)s+=d[i]*d[i]; a.rms=Math.sqrt(s/(d.length/7))||.1; return a })()) },
+  fade(p,x,t=.8){ const n=this.C.currentTime; p.cancelScheduledValues(n); p.setTargetAtTime(x,n,t/3) },
+  async scene(i){ if(!this.C)return; const s=V[i],a=s.amb||[0,0,0,0]; this.fade(this.wind.gain,a[0],1.5); this.fade(this.mk.gain,a[1],1.5); this.fade(this.sea.gain,a[2],1.5); this.fade(this.bird.gain,a[3],1.5);
+    if(this.mus&&this.mus.name===s.mus)return; const old=this.mus; if(old){this.fade(old.g.gain,0,1);old.s&&old.s.stop(this.C.currentTime+2)} if(!s.mus){this.mus=null;return}
+    const m=this.mus={name:s.mus,g:this.C.createGain()}; m.g.gain.value=0; m.g.connect(this.duck); const b=await this.buf(s.mus); if(this.mus!==m)return;
+    m.s=this.C.createBufferSource(); m.s.buffer=b; m.s.loop=true; m.s.loopEnd=Math.min(b.duration,LOOP[s.mus]); m.s.connect(m.g); m.s.start(); this.fade(m.g.gain,.06/b.rms,1.2) },
+  leave(){ this.token++; this.line=null; this.live.forEach(s=>{try{s.stop()}catch{}}); this.live=[]; this.end=null; $('#sub').textContent=''; if(this.C)this.fade(this.duck.gain,1) },
+  async arrive(i){ if(!this.C)return; const k=++this.token, s=V[i], ls=LINES.filter(l=>l.page===(s.say||s.p)&&!s.cover); if(s.fx)this[s.fx]();
+    const bs=await Promise.all(ls.map(l=>this.buf(l.id))); if(k!==this.token)return;
+    if(V[i+1]&&!V[i+1].cover) LINES.filter(l=>l.page===V[i+1].p).forEach(l=>this.buf(l.id));
+    const lead=ls.length?(s.fx?ls[0].start:Math.min(ls[0].start,.5)):0, t0=this.C.currentTime+.05+lead-(ls.length?ls[0].start:0);
+    this.sched=ls.map((l,j)=>{ const n=this.C.createBufferSource(); n.buffer=bs[j]; n.connect(this.voice); n.start(t0+l.start); this.live.push(n); return {l,a:t0+l.start,b:t0+l.start+l.dur} });
+    const e=ls.length?this.sched[ls.length-1].b:this.C.currentTime+2.5; this.end=e; if(ls.length){ this.duck.gain.setTargetAtTime(.5,Math.max(this.C.currentTime,this.sched[0].a-.25),.12); this.duck.gain.setTargetAtTime(1,e+.2,.4) } },
+  src(b,g,t,to,rate=1){ const s=this.C.createBufferSource(),n=this.C.createGain(); s.buffer=b; s.playbackRate.value=rate; n.gain.value=g; s.connect(n).connect(to); s.start(t); return s },
+  hiss(t,d,f0,f1,g,q=.8){ const C=this.C,s=C.createBufferSource(),b=C.createBiquadFilter(),n=C.createGain(); s.buffer=this.noise; b.type='bandpass'; b.Q.value=q; b.frequency.setValueAtTime(f0,t); b.frequency.exponentialRampToValueAtTime(f1,t+d); n.gain.setValueAtTime(0,t); n.gain.linearRampToValueAtTime(g,t+d*.35); n.gain.linearRampToValueAtTime(0,t+d); s.connect(b).connect(n).connect(this.fx); s.start(t,Math.random()*2,d+.05) },
+  tone(f0,f1,t,d,g,to,type='sine'){ const C=this.C,o=C.createOscillator(),n=C.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+d); n.gain.setValueAtTime(0,t); n.gain.linearRampToValueAtTime(g,t+.012); n.gain.exponentialRampToValueAtTime(.0005,t+d); o.connect(n).connect(to||this.fx); o.start(t); o.stop(t+d+.02) },
+  swish(){ if(!this.C)return; const t=this.C.currentTime; this.hiss(t+.05,.5,900,3800,.16); this.hiss(t+.62,.16,2600,900,.13) },
+  horn(){ const t=this.C.currentTime; [110,138.6,220].forEach((f,i)=>{const o=this.C.createOscillator(),n=this.C.createGain();o.frequency.value=f;n.gain.setValueAtTime(0,t);n.gain.linearRampToValueAtTime(.07/(i+1),t+.15);n.gain.setValueAtTime(.07/(i+1),t+.9);n.gain.linearRampToValueAtTime(0,t+1.4);o.connect(n).connect(this.fx);o.start(t);o.stop(t+1.5)}) },
+  bike(){ const t=this.C.currentTime; [0,.14].forEach(d=>this.tone(1568,1560,t+.1+d,.7,.07)) },
+  crash(){ const t=this.C.currentTime; this.hiss(t,.9,900,160,.55,.4); this.tone(130,45,t,.45,.6); this.tone(120,45,t+.2,.4,.4); for(let i=0;i<7;i++)this.tone(700+Math.random()*500,500,t+.1+Math.random()*.8,.12,.09) },
+  async crowd(){ const b=await Promise.all([0,1,2,3,4,5,6,7].map(i=>this.buf('mk'+i))); let t=0; const pan=()=>{const p=this.C.createStereoPanner?this.C.createStereoPanner():this.C.createGain(); if(p.pan)p.pan.value=Math.random()*1.6-.8; p.connect(this.mkIn); return p};
+    setInterval(()=>{ const n=this.C.currentTime; if(this.C.state!=='running'||(V[flip?v:v].amb||[])[1]===0)return; t=Math.max(t,n); while(t<n+1){ const x=b[Math.random()*8|0]; this.src(x,(.25+Math.random()*.6)*.016/x.rms*1.6,t,pan(),.82+Math.random()*.36); t+=.15+Math.random()*.5 } },400) },
+  birds(){ setInterval(()=>{ if(this.C.state!=='running'||!(V[v].amb||[])[3]||Math.random()<.45)return; const t=this.C.currentTime+.05,f=2600+Math.random()*1200; for(let q=0,n=2+Math.random()*3|0;q<n;q++)this.tone(f,f*1.25,t+q*.12,.09,.022,this.bird) },1100) }
+};
+/* 字幕與自動翻頁，每格看一次聲音時鐘 */
+let shown='';
+function tick(){ requestAnimationFrame(tick); const S=Sound; if(!S.C||paused)return; const n=S.C.currentTime;
+  if(S.end){ const c=S.sched.filter(x=>n>=x.a-.02).pop(), on=subsOn&&c&&n<c.b+(c===S.sched[S.sched.length-1]?1:.6); let h='';
+    if(on){ let q=0; const T=c.l.t; while(q<T.length&&n-c.a>=T[q]-.03)q++; h=`${c.l.id}|${q}`; if(h!==shown){ const el=$('#sub'); el.innerHTML='<b></b><div><em></em><span></span></div>'; el.querySelector('b').textContent=c.l.who; el.querySelector('em').textContent=c.l.text.slice(0,q); el.querySelector('span').textContent=c.l.text.slice(q) } }
+    else if(shown)$('#sub').textContent=''; shown=h;
+    if(auto&&!flip&&!g&&n>S.end+1.3&&v<LAST){S.end=null;turn(1)} } }
+function setPause(x){ paused=x; $('#play').textContent=x?'繼續':'暫停'; if(Sound.C)x?Sound.C.suspend():Sound.C.resume() }
+const press=(id,x)=>$(id).setAttribute('aria-pressed',x);
+$('#prev').onclick=()=>turn(-1); $('#next').onclick=()=>turn(1); $('#play').onclick=()=>setPause(!paused);
+$('#again').onclick=()=>{ if(flip)return; setPause(false); Sound.leave(); Sound.arrive(v) };
+$('#auto').onclick=()=>{ auto=!auto; press('#auto',auto); if(auto&&v===0)turn(1) };
+$('#music').onclick=()=>{ musicOn=!musicOn; press('#music',musicOn); if(Sound.C)Sound.fade(Sound.bgm.gain,musicOn?1:0,.4) };
+$('#subs').onclick=()=>{ subsOn=!subsOn; press('#subs',subsOn) };
+$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});
+const toc=x=>{ $('#toc').hidden=!x; if(x){ if(opened)setPause(true); [...$('#grid').children].forEach((b,i)=>b.setAttribute('aria-current',i===v)); $('#close').focus() } else if(opened)setPause(false) };
+$('#list').onclick=()=>toc(true); $('#close').onclick=()=>toc(false);
+V.forEach((s,i)=>{ if(s.cover===2)return; const b=document.createElement('button'),m=new Image(); m.src=src(s.p+'t.jpg'); m.alt=''; b.append(m,(i?i+'　':'')+s.name); b.onclick=()=>{toc(false);jump(i)}; $('#grid').append(b) });
+addEventListener('keydown',e=>{ if(!$('#toc').hidden){if(e.key==='Escape')toc(false);return}
+  if(e.key==='ArrowRight'||e.key==='PageDown')turn(1); else if(e.key==='ArrowLeft'||e.key==='PageUp')turn(-1); else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();opened?setPause(!paused):turn(1)} });
+document.addEventListener('visibilitychange',()=>{ if(Sound.C&&!paused)document.hidden?Sound.C.suspend():Sound.C.resume() });
+addEventListener('resize',layout); if(!musicOn)press('#music',false);
+layout(); show(); tick();
+</script>
+</body>
+</html>
